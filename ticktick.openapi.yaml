@@ -1,0 +1,479 @@
+openapi: 3.1.0
+info:
+  title: TickTick Open API
+  version: "1.0.0"
+  description: |
+    OpenAPI 3.1 spec for the TickTick Open API v1 — full coverage of all
+    documented endpoints (project CRUD, task CRUD, complete). Authored for
+    Executor MCP. Auth is a bearer access token; OAuth2 endpoints are
+    https://ticktick.com/oauth/authorize and https://ticktick.com/oauth/token
+    with scopes `tasks:read` and `tasks:write`.
+  contact:
+    name: TickTick Developer Portal
+    url: https://developer.ticktick.com/
+
+servers:
+  - url: https://api.ticktick.com/open/v1
+    description: TickTick Open API v1
+
+security:
+  - ticktickBearer: []
+
+tags:
+  - name: project
+    description: Project CRUD
+  - name: task
+    description: Task CRUD
+
+paths:
+  /project:
+    get:
+      operationId: listProjects
+      summary: List the user's projects
+      tags: [project]
+      responses:
+        "200":
+          description: Array of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      operationId: createProject
+      summary: Create a project
+      tags: [project]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectCreate"
+      responses:
+        "200":
+          description: The created project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /project/{projectId}:
+    get:
+      operationId: getProject
+      summary: Get a project by id
+      tags: [project]
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+      responses:
+        "200":
+          description: The project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    post:
+      operationId: updateProject
+      summary: Update a project
+      tags: [project]
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectUpdate"
+      responses:
+        "200":
+          description: The updated project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteProject
+      summary: Delete a project
+      tags: [project]
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+      responses:
+        "200": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /project/{projectId}/data:
+    get:
+      operationId: getProjectData
+      summary: Get a project along with its tasks and columns
+      tags: [project]
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+      responses:
+        "200":
+          description: Project plus tasks and columns
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectData"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /project/{projectId}/task/{taskId}:
+    get:
+      operationId: getTask
+      summary: Get a task by project id and task id
+      tags: [task]
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+        - $ref: "#/components/parameters/TaskId"
+      responses:
+        "200":
+          description: The task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      operationId: deleteTask
+      summary: Delete a task by project id and task id
+      tags: [task]
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+        - $ref: "#/components/parameters/TaskId"
+      responses:
+        "200": { description: Deleted }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /project/{projectId}/task/{taskId}/complete:
+    post:
+      operationId: completeTask
+      summary: Mark a task complete
+      tags: [task]
+      parameters:
+        - $ref: "#/components/parameters/ProjectId"
+        - $ref: "#/components/parameters/TaskId"
+      responses:
+        "200": { description: Completed }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /task:
+    post:
+      operationId: createTask
+      summary: Create a task
+      tags: [task]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskCreate"
+      responses:
+        "200":
+          description: The created task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /task/{taskId}:
+    post:
+      operationId: updateTask
+      summary: Update a task
+      tags: [task]
+      parameters:
+        - $ref: "#/components/parameters/TaskId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TaskUpdate"
+      responses:
+        "200":
+          description: The updated task
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+components:
+  securitySchemes:
+    ticktickBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        TickTick Open API access token. Obtain via the OAuth2 authorization-code
+        flow at https://ticktick.com/oauth/authorize and
+        https://ticktick.com/oauth/token with scopes `tasks:read` and
+        `tasks:write`. Present as `Authorization: Bearer <token>`.
+
+  parameters:
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema: { type: string }
+      description: TickTick project identifier
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      schema: { type: string }
+      description: TickTick task identifier
+
+  responses:
+    BadRequest:
+      description: Malformed request
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: Missing or invalid access token
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        errorCode: { type: string }
+        errorMessage: { type: string }
+
+    Priority:
+      type: integer
+      enum: [0, 1, 3, 5]
+      description: 0 none, 1 low, 3 medium, 5 high
+
+    TaskStatus:
+      type: integer
+      enum: [0, 2]
+      description: 0 normal, 2 completed
+
+    ChecklistItemStatus:
+      type: integer
+      enum: [0, 1]
+      description: 0 normal, 1 completed
+
+    ViewMode:
+      type: string
+      enum: [list, kanban, timeline]
+
+    Permission:
+      type: string
+      enum: [read, write, comment]
+
+    ProjectKind:
+      type: string
+      enum: [TASK, NOTE]
+
+    ChecklistItem:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        status:
+          $ref: "#/components/schemas/ChecklistItemStatus"
+        completedTime:
+          type: string
+          format: date-time
+          description: ISO-8601 e.g. "2019-11-13T03:00:00+0000"
+        isAllDay: { type: boolean }
+        sortOrder:
+          type: integer
+          format: int64
+        startDate:
+          type: string
+          format: date-time
+        timeZone:
+          type: string
+          description: IANA zone, e.g. "America/Los_Angeles"
+
+    Task:
+      type: object
+      required: [title, projectId]
+      properties:
+        id: { type: string }
+        projectId: { type: string }
+        title: { type: string }
+        content: { type: string }
+        desc: { type: string }
+        isAllDay: { type: boolean }
+        startDate:
+          type: string
+          format: date-time
+        dueDate:
+          type: string
+          format: date-time
+        timeZone: { type: string }
+        reminders:
+          type: array
+          items: { type: string }
+          description: 'Trigger strings, e.g. ["TRIGGER:P0DT9H0M0S","TRIGGER:PT0S"]'
+        repeatFlag:
+          type: string
+          description: 'RRULE-style, e.g. "RRULE:FREQ=DAILY;INTERVAL=1"'
+        priority: { $ref: "#/components/schemas/Priority" }
+        status: { $ref: "#/components/schemas/TaskStatus" }
+        completedTime:
+          type: string
+          format: date-time
+        sortOrder:
+          type: integer
+          format: int64
+        columnId:
+          type: string
+          description: Kanban column id (when project view is kanban)
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ChecklistItem" }
+
+    TaskCreate:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string }
+        projectId:
+          type: string
+          description: Defaults to inbox if omitted
+        content: { type: string }
+        desc: { type: string }
+        isAllDay: { type: boolean }
+        startDate:
+          type: string
+          format: date-time
+        dueDate:
+          type: string
+          format: date-time
+        timeZone: { type: string }
+        reminders:
+          type: array
+          items: { type: string }
+        repeatFlag: { type: string }
+        priority: { $ref: "#/components/schemas/Priority" }
+        sortOrder:
+          type: integer
+          format: int64
+        columnId: { type: string }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ChecklistItem" }
+
+    TaskUpdate:
+      type: object
+      required: [id, projectId]
+      description: |
+        Task update — TickTick requires id and projectId in the body (must
+        match the path taskId). Other fields are optional and replace existing
+        values when provided.
+      properties:
+        id: { type: string }
+        projectId: { type: string }
+        title: { type: string }
+        content: { type: string }
+        desc: { type: string }
+        isAllDay: { type: boolean }
+        startDate:
+          type: string
+          format: date-time
+        dueDate:
+          type: string
+          format: date-time
+        timeZone: { type: string }
+        reminders:
+          type: array
+          items: { type: string }
+        repeatFlag: { type: string }
+        priority: { $ref: "#/components/schemas/Priority" }
+        sortOrder:
+          type: integer
+          format: int64
+        columnId: { type: string }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ChecklistItem" }
+
+    Column:
+      type: object
+      properties:
+        id: { type: string }
+        projectId: { type: string }
+        name: { type: string }
+        sortOrder:
+          type: integer
+          format: int64
+
+    Project:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        color: { type: string }
+        sortOrder:
+          type: integer
+          format: int64
+        closed: { type: boolean }
+        groupId: { type: string }
+        viewMode: { $ref: "#/components/schemas/ViewMode" }
+        permission: { $ref: "#/components/schemas/Permission" }
+        kind: { $ref: "#/components/schemas/ProjectKind" }
+
+    ProjectCreate:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        color:
+          type: string
+          description: "Hex color, e.g. #F18181"
+        sortOrder:
+          type: integer
+          format: int64
+        viewMode: { $ref: "#/components/schemas/ViewMode" }
+        kind: { $ref: "#/components/schemas/ProjectKind" }
+
+    ProjectUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        color: { type: string }
+        sortOrder:
+          type: integer
+          format: int64
+        viewMode: { $ref: "#/components/schemas/ViewMode" }
+        kind: { $ref: "#/components/schemas/ProjectKind" }
+
+    ProjectData:
+      type: object
+      properties:
+        project: { $ref: "#/components/schemas/Project" }
+        tasks:
+          type: array
+          items: { $ref: "#/components/schemas/Task" }
+        columns:
+          type: array
+          items: { $ref: "#/components/schemas/Column" }
