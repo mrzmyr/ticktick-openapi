@@ -4,8 +4,8 @@ info:
   version: "1.0.0"
   description: |
     OpenAPI 3.1 spec for the TickTick Open API v1 — full coverage of all
-    documented endpoints (project CRUD, task CRUD, complete). Authored for
-    Executor MCP. Auth is a bearer access token; OAuth2 endpoints are
+    documented endpoints (project CRUD, task CRUD, complete). Auth is a
+    bearer access token; OAuth2 endpoints are
     https://ticktick.com/oauth/authorize and https://ticktick.com/oauth/token
     with scopes `tasks:read` and `tasks:write`.
   contact:
